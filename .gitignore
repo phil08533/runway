@@ -9,7 +9,6 @@
 *.swp
 *.swo
 *~
-.DS_Store
 
 # OS
 Thumbs.db
@@ -26,10 +25,25 @@ Thumbs.db
 *.log
 logs/
 
-# Node (if we add frontend build later)
+# Node
 node_modules/
-npm-debug.log
-yarn-error.log
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Capacitor / Android build output (keep android source project tracked)
+android/.gradle/
+android/.idea/
+android/local.properties
+android/**/build/
+android/captures/
+android/.externalNativeBuild/
+android/.cxx/
+
+# Signing material - never commit private keys or passwords
+*.jks
+*.keystore
+key.properties
 
 # Composer
 vendor/
