@@ -234,12 +234,12 @@ function loadIncomeList() {
     div.className = 'history-item';
     div.innerHTML = `
       <div>
-        <strong>${escapeHTML(item.source_name)}</strong> - ${money(item.amount)} (${item.frequency})
+        <strong>${escapeHTML(item.source_name)}</strong> - ${money(item.amount)} (${escapeHTML(item.frequency)})
         <p style="margin: 0.25rem 0 0 0; color: #999; font-size: 0.85rem;">Monthly equivalent: ${money(monthlyVal)}</p>
       </div>
       <div>
-        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="editIncome(${item.income_id})">Edit</button>
-        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteIncome(${item.income_id})">Delete</button>
+        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="editIncome(${Number(item.income_id)})">Edit</button>
+        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteIncome(${Number(item.income_id)})">Delete</button>
       </div>
     `;
     list.appendChild(div);
@@ -334,13 +334,13 @@ function loadExpenseList() {
     div.className = 'history-item';
     div.innerHTML = `
       <div>
-        <strong>${escapeHTML(item.category)}</strong> - ${money(item.amount)} (${item.frequency} • ${item.date})
+        <strong>${escapeHTML(item.category)}</strong> - ${money(item.amount)} (${escapeHTML(item.frequency)} • ${escapeHTML(item.date)})
         <p style="margin: 0.25rem 0 0 0; color: #999; font-size: 0.85rem;">Monthly equivalent: ${money(monthlyVal)}</p>
         <p style="margin: 0.15rem 0 0 0; color: #999; font-size: 0.85rem;">Yearly equivalent: ${money(yearlyVal)}</p>
       </div>
       <div>
-        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="editExpense(${item.expense_id})">Edit</button>
-        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteExpense(${item.expense_id})">Delete</button>
+        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="editExpense(${Number(item.expense_id)})">Edit</button>
+        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteExpense(${Number(item.expense_id)})">Delete</button>
       </div>
     `;
     list.appendChild(div);
@@ -490,8 +490,8 @@ function loadSavingsGoals() {
           </p>
         </div>
         <div style="text-align: right;">
-          <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="editSavingsGoal(${goal.id})">Edit</button>
-          <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteSavingsGoal(${goal.id})">Delete</button>
+          <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="editSavingsGoal(${Number(goal.id)})">Edit</button>
+          <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteSavingsGoal(${Number(goal.id)})">Delete</button>
         </div>
       `;
       list.appendChild(div);
@@ -615,8 +615,8 @@ function loadBudgets() {
         </p>
       </div>
       <div>
-        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="loadBudgetForEditing(${budget.budget_id})">Load & Edit</button>
-        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteBudget(${budget.budget_id})">Delete</button>
+        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; margin-bottom: 0.5rem;" onclick="loadBudgetForEditing(${Number(budget.budget_id)})">Load & Edit</button>
+        <button class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.8rem; background: #c84b4b; border-color: #c84b4b;" onclick="deleteBudget(${Number(budget.budget_id)})">Delete</button>
       </div>
     `;
     list.appendChild(div);
