@@ -646,7 +646,7 @@ function deleteBudget(budgetId) {
 }
 
 // ===== FILE IMPORT/EXPORT =====
-function downloadData() {
+async function downloadData() {
   const data = {
     version: '1.0',
     exportDate: new Date().toISOString(),
@@ -657,13 +657,27 @@ function downloadData() {
   };
 
   const json = JSON.stringify(data, null, 2);
+  const filename = `runway-backup-${localDateString()}.json`;
+
+  // Android uses the native share sheet so the backup can be saved to Files,
+  // Drive, or another installed destination. The PWA keeps its browser download.
+  if (window.Capacitor?.isNativePlatform?.() === true && window.RunwayNative?.saveBackup) {
+    try {
+      await window.RunwayNative.saveBackup(json, filename);
+    } catch (error) {
+      console.error('Runway backup failed:', error);
+      alert('Unable to save the backup. Please try again.');
+    }
+    return;
+  }
+
   const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `runway-backup-${localDateString()}.json`;
+  a.download = filename;
   a.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function handleFileUpload(event) {
