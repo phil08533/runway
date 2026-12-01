@@ -704,7 +704,11 @@ function handleFileUpload(event) {
 }
 
 // ===== SERVICE WORKER =====
-if ('serviceWorker' in navigator) {
+// The PWA uses its service worker for offline caching. The native Capacitor
+// build ships its web assets inside the app, so it should not keep a second,
+// potentially stale copy of those assets in a service-worker cache.
+const isNativeApp = window.Capacitor?.isNativePlatform?.() === true;
+if (!isNativeApp && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js')
     .then(reg => console.log('Service Worker registered'))
     .catch(err => console.log('SW registration failed:', err));
