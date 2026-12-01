@@ -1,11 +1,22 @@
 const $ = (sel) => document.querySelector(sel);
 
 // ===== DATA MANAGEMENT =====
+function readStoredList(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '[]');
+    if (Array.isArray(value)) return value;
+    console.warn(`Runway data "${key}" is not an array; showing an empty list.`);
+  } catch (error) {
+    console.error(`Could not read Runway data "${key}":`, error);
+  }
+  return [];
+}
+
 const DB = {
-  get income() { return JSON.parse(localStorage.getItem('runway-income') || '[]'); },
-  get expenses() { return JSON.parse(localStorage.getItem('runway-expenses') || '[]'); },
-  get savingsGoals() { return JSON.parse(localStorage.getItem('runway-goals') || '[]'); },
-  get budgets() { return JSON.parse(localStorage.getItem('runway-budgets') || '[]'); },
+  get income() { return readStoredList('runway-income'); },
+  get expenses() { return readStoredList('runway-expenses'); },
+  get savingsGoals() { return readStoredList('runway-goals'); },
+  get budgets() { return readStoredList('runway-budgets'); },
 
   saveIncome(items) { localStorage.setItem('runway-income', JSON.stringify(items)); },
   saveExpenses(items) { localStorage.setItem('runway-expenses', JSON.stringify(items)); },
@@ -117,7 +128,24 @@ document.addEventListener('keydown', (e) => {
 
 // ===== HELPERS =====
 function money(value) {
-  return `$${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `${Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>\"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '\"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function localDateString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return year + '-' + month + '-' + day;
 }
 
 function calculateMonthlyValue(amount, frequency) {
@@ -206,7 +234,7 @@ function loadIncomeList() {
     div.className = 'history-item';
     div.innerHTML = `
       <div>
-        <strong>${item.source_name}</strong> - ${money(item.amount)} (${item.frequency})
+        <strong>${escapeHTML(item.source_name)}</strong> - ${money(item.amount)} (${item.frequency})
         <p style="margin: 0.25rem 0 0 0; color: #999; font-size: 0.85rem;">Monthly equivalent: ${money(monthlyVal)}</p>
       </div>
       <div>
@@ -271,7 +299,7 @@ $('#expenseForm')?.addEventListener('submit', (e) => {
   });
   DB.saveExpenses(expenses);
   e.target.reset();
-  const today = new Date().toISOString().split('T')[0];
+  const today = localDateString();
   document.querySelector('#expenseForm input[name="date"]').value = today;
   loadDashboard();
 });
@@ -306,7 +334,7 @@ function loadExpenseList() {
     div.className = 'history-item';
     div.innerHTML = `
       <div>
-        <strong>${item.category}</strong> - ${money(item.amount)} (${item.frequency} • ${item.date})
+        <strong>${escapeHTML(item.category)}</strong> - ${money(item.amount)} (${item.frequency} • ${item.date})
         <p style="margin: 0.25rem 0 0 0; color: #999; font-size: 0.85rem;">Monthly equivalent: ${money(monthlyVal)}</p>
         <p style="margin: 0.15rem 0 0 0; color: #999; font-size: 0.85rem;">Yearly equivalent: ${money(yearlyVal)}</p>
       </div>
@@ -455,7 +483,7 @@ function loadSavingsGoals() {
       div.className = 'history-item';
       div.innerHTML = `
         <div>
-          <h4 style="margin: 0;">${goal.name}</h4>
+          <h4 style="margin: 0;">${escapeHTML(goal.name)}</h4>
           <p style="margin: 0.25rem 0 0 0; color: var(--xp-accent); font-weight: bold;">${money(goal.amount)}/month</p>
           <p style="margin: 0.25rem 0 0 0; color: #666; font-size: 0.85rem;">
             Yearly: ${money(yearlyBase)}${goal.gain > 0 ? ` + ${money(interest)} interest (${goal.gain}%)` : ''} = ${money(yearlyTotal)}
@@ -580,7 +608,7 @@ function loadBudgets() {
     const date = new Date(budget.created_at).toLocaleDateString();
     div.innerHTML = `
       <div>
-        <h4 style="margin: 0;">${budget.budget_name}</h4>
+        <h4 style="margin: 0;">${escapeHTML(budget.budget_name)}</h4>
         <p style="margin: 0.25rem 0 0 0; color: #999; font-size: 0.85rem;">Saved on ${date}</p>
         <p style="margin: 0.25rem 0 0 0; color: #666; font-size: 0.85rem;">
           ${budget.income.length} income items • ${budget.expenses.length} expense items
@@ -633,7 +661,7 @@ function downloadData() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `runway-backup-${new Date().toISOString().split('T')[0]}.json`;
+  a.download = `runway-backup-${localDateString()}.json`;
   a.click();
   URL.revokeObjectURL(url);
 }
@@ -646,6 +674,19 @@ function handleFileUpload(event) {
   reader.onload = (e) => {
     try {
       const data = JSON.parse(e.target.result);
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        throw new Error('The selected file is not a valid Runway backup.');
+      }
+
+      const fields = ['income', 'expenses', 'savingsGoals', 'budgets'];
+      if (!fields.some(key => Object.prototype.hasOwnProperty.call(data, key))) {
+        throw new Error('This file does not contain Runway backup data.');
+      }
+      for (const key of fields) {
+        if (Object.prototype.hasOwnProperty.call(data, key) && !Array.isArray(data[key])) {
+          throw new Error(`The "${key}" field must contain a list.`);
+        }
+      }
 
       if (data.income) DB.saveIncome(data.income);
       if (data.expenses) DB.saveExpenses(data.expenses);
@@ -1029,7 +1070,7 @@ window.addEventListener('scroll', tourReposition, { passive: true });
 
 // ===== INITIALIZE =====
 window.addEventListener('load', () => {
-  const today = new Date().toISOString().split('T')[0];
+  const today = localDateString();
   const dateInputs = document.querySelectorAll('input[type="date"]');
   dateInputs.forEach(input => {
     if (!input.value) input.value = today;
