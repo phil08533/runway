@@ -128,7 +128,7 @@ document.addEventListener('keydown', (e) => {
 
 // ===== HELPERS =====
 function money(value) {
-  return '
+  return String.fromCharCode(36) + Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 function escapeHTML(value) {
